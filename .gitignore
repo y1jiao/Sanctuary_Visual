@@ -1,0 +1,29 @@
+# 构建产物
+/out/
+*.exe
+*.pdb
+bin/
+obj/
+
+# 从游戏里导出的数据（含游戏素材，不随仓库分发）
+/_tools/*.tsv
+/_tools/*.png
+/_tools/*.nupkg
+/_tools/bepinex/
+/_tools/*.zip
+/_tools/roslyn/
+/_dumpdata/
+/data/
+/dump/
+
+# 开发期临时文件
+/_selftest_result.txt
+_*.png
+msrun.log
+
+# 早期 tkinter 原型，已被 C# 版取代
+/msmodkit.py
+
+# GitHub token，别提交
+/_token.txt
+/_dist/
