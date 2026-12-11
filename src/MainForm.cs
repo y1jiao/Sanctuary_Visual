@@ -1911,7 +1911,7 @@ namespace MSModTool
 
                 var cbTree = new CheckBox
                 {
-                    Text = "技能树 —— 每棵树保留一条同名技能连成的完整攻击线",
+                    Text = "技能树 —— 每棵树保留 1~2 条同名技能连成的完整线",
                     Location = new Point(18, 46), Size = new Size(396, 24), Checked = true, ForeColor = Fg
                 };
                 var cbUlt = new CheckBox

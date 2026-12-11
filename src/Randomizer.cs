@@ -78,6 +78,10 @@ namespace MSModTool
 
                 if (opt.Trees)
                 {
+                    // 同一只怪的不同技能树之间，线不能重样：
+                    // 五棵树长得一模一样，换流派的时候就没得选了
+                    var monBases = new HashSet<string>(StringComparer.Ordinal);
+
                     foreach (var td in m.Trees)
                     {
                         // 有的树第 1 层是空的，只按有内容的层来排
@@ -87,19 +91,19 @@ namespace MSModTool
                         if (tierIdx.Count == 0) continue;
 
                         var usedSkills = new HashSet<string>(StringComparer.Ordinal);
-                        var usedBases = new HashSet<string>(StringComparer.Ordinal);
                         var covered = new HashSet<long>();
 
                         // 第 0 列：必须是攻击线，保证这棵树推得动
-                        var l0 = PickLine(attackLines, usedBases, rnd);
+                        var l0 = PickLine(attackLines, monBases, rnd);
                         if (l0 == null) continue;
                         PlaceColumn(edits, td, tierIdx, 0, 0, l0, usedSkills, covered, ref res.TreeSlots);
 
-                        // 第 1 列：放得下就再来一条完整线，类型不限（治疗/增益都行）
+                        // 第 1 列：不一定有，一半一半。有的话类型不限（治疗/增益都行）
+                        bool wantTwo = rnd.Next(2) == 0;
                         int start1 = td.Tiers[tierIdx[0]].Count >= 2 ? 0 : 1;
-                        if (start1 < tierIdx.Count && ColumnFits(td, tierIdx, start1, 1))
+                        if (wantTwo && start1 < tierIdx.Count && ColumnFits(td, tierIdx, start1, 1))
                         {
-                            var l1 = PickLine(activeLines, usedBases, rnd);
+                            var l1 = PickLine(activeLines, monBases, rnd);
                             if (l1 != null)
                                 PlaceColumn(edits, td, tierIdx, start1, 1, l1,
                                             usedSkills, covered, ref res.TreeSlots);
