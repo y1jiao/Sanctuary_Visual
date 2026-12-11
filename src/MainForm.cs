@@ -332,7 +332,16 @@ namespace MSModTool
                 RefreshMonList();
                 RefreshCompList();
                 RefreshTreeList();
-                if (_treeMon != null) { RefreshShiftBar(); RefreshUltBar(); }
+                // 右侧的数值行是建一次反复复用的，语言变了必须重建，
+                // 否则只有静态控件会变，字段名和「倍率 ×」还是旧语言
+                ShowMonster(_currentMon);
+                if (!string.IsNullOrEmpty(_currentComp)) ShowComp(_currentComp);
+                if (_treeMon != null)
+                {
+                    RefreshShiftBar();
+                    RefreshUltBar();
+                    if (_currentTier > 0) ShowSkillAt(_currentTier, _currentIndex);
+                }
                 _canvas.Invalidate();
                 Say(Lang.IsEn ? "Language: English" : "界面语言：中文");
             };
@@ -1046,9 +1055,10 @@ namespace MSModTool
                 _lblSkillMeta.Text += (Lang.IsEn ? "　|　was: " : "　｜　原：") +
                     (orig == null ? origKey : orig.Display);
             }
-            _lblSkillDesc.Text = string.IsNullOrEmpty(node.Desc)
+            var descText = Lang.IsEn && !string.IsNullOrEmpty(node.DescEn) ? node.DescEn : node.Desc;
+            _lblSkillDesc.Text = string.IsNullOrEmpty(descText)
                 ? Lang.S("（这个技能没有文字说明，直接改下面的数值即可）")
-                : node.Desc;
+                : descText;
             _picSkill.Image = BigIcon(node.Icon);
 
             ClearSkillRows();
@@ -1204,16 +1214,16 @@ namespace MSModTool
                 int y = 52 + i * 40;
                 right.Controls.Add(new Label
                 {
-                    Text = Core.StatNames[i], AutoSize = false, Width = 56, Height = 26,
+                    Text = Core.StatNames[i], AutoSize = false, Width = 64, Height = 26,
                     Location = new Point(18, y + 3), ForeColor = Fg
                 });
-                var cb = MakeCombo(new Point(80, y), 118);
+                var cb = MakeCombo(new Point(90, y), 112);
                 int idx = i;
                 cb.SelectedIndexChanged += (s, e) => OnMonChanged(idx);
                 right.Controls.Add(cb);
                 _cmbMode[i] = cb;
 
-                var tb = MakeValueBox(new Point(206, y + 2), 92);
+                var tb = MakeValueBox(new Point(210, y + 2), 92);
                 tb.TextChanged += (s, e) => OnMonChanged(idx);
                 right.Controls.Add(tb);
                 _txtValue[i] = tb;
@@ -1409,7 +1419,7 @@ namespace MSModTool
                 Font = new Font("Microsoft YaHei UI", 9.5f)
             };
             cb.Items.AddRange(Lang.IsEn
-                ? new object[] { "× multiplier", "= fixed", "+ add" }
+                ? new object[] { "× mult", "= fixed", "+ add" }
                 : new object[] { "倍率 ×", "固定值 =", "增加 +" });
             cb.SelectedIndex = 0;
             return cb;
@@ -1554,7 +1564,7 @@ namespace MSModTool
         {
             _currentMon = key;
             var name = key.Substring(2);
-            _lblMonTitle.Text = key == GlobalKey ? GlobalLabel : DisplayOfMonster(name);
+            _lblMonTitle.Text = key == GlobalKey ? Lang.S(GlobalLabel) : DisplayOfMonster(name);
             _loading = true;
             Dictionary<string, StatEdit> d;
             if (!_edits.TryGetValue(key, out d)) d = null;
@@ -1647,7 +1657,10 @@ namespace MSModTool
                     _lstComp.Items.Add("— " + GroupName(c.Group) + " —");
                     _visComp.Add(null);
                 }
-                _lstComp.Items.Add("  " + c.Display + (_edits.ContainsKey("C:" + c.Type) ? "  ✎" : ""));
+                var cname = Lang.IsEn
+                    ? (string.IsNullOrEmpty(c.En) ? SplitCamel(c.Type) : c.En)
+                    : c.Display;
+                _lstComp.Items.Add("  " + cname + (_edits.ContainsKey("C:" + c.Type) ? "  ✎" : ""));
                 _visComp.Add("C:" + c.Type);
             }
             _lstComp.EndUpdate();
@@ -1657,9 +1670,9 @@ namespace MSModTool
         {
             switch (g)
             {
-                case "passive": return "被动技能";
-                case "action": return "技能效果";
-                default: return "技能通用";
+                case "passive": return Lang.IsEn ? "Passives" : "被动技能";
+                case "action": return Lang.IsEn ? "Effects" : "技能效果";
+                default: return Lang.IsEn ? "General" : "技能通用";
             }
         }
 
@@ -1672,7 +1685,9 @@ namespace MSModTool
             foreach (var c in _comps) if (c.Type == type) { info = c; break; }
             if (info == null) return;
 
-            _lblCompTitle.Text = info.Display + (string.IsNullOrEmpty(info.Zh) ? "" : "　" + info.En);
+            _lblCompTitle.Text = Lang.IsEn
+                ? (string.IsNullOrEmpty(info.En) ? SplitCamel(info.Type) : info.En)
+                : info.Display + (string.IsNullOrEmpty(info.Zh) ? "" : "　" + info.En);
 
             foreach (var w in _compRowWidgets) w.Dispose();
             _compRowWidgets.Clear();

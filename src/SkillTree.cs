@@ -22,6 +22,8 @@ namespace MSModTool
     internal sealed class SkillNode
     {
         public string Key, Zh, En, Kind, Desc;
+        /// <summary>英文版「构成」说明（主动技能没有官方说明，是拼出来的）</summary>
+        public string DescEn;
         /// <summary>挂了 ActionDamage 组件 = 真的能造成伤害（治疗/增益不算）</summary>
         public bool Dmg;
         public int Icon = -1;
@@ -29,11 +31,22 @@ namespace MSModTool
         public readonly List<SkillField> Fields = new List<SkillField>();
 
         public bool IsPassive { get { return Kind == "p"; } }
-        public string Display { get { return string.IsNullOrEmpty(Zh) ? En : Zh; } }
+
+        /// <summary>界面上显示的名字：英文模式用游戏的英文名，没有就退回中文</summary>
+        public string Display
+        {
+            get
+            {
+                if (Lang.IsEn && !string.IsNullOrEmpty(En)) return En;
+                return string.IsNullOrEmpty(Zh) ? En : Zh;
+            }
+        }
+
         public string Title
         {
             get
             {
+                if (Lang.IsEn && !string.IsNullOrEmpty(En)) return En;
                 if (string.IsNullOrEmpty(Zh)) return En;
                 if (string.IsNullOrEmpty(En) || Zh == En) return Zh;
                 return Zh + "（" + En + "）";
@@ -91,7 +104,11 @@ namespace MSModTool
         public readonly List<string> Ultimates = new List<string>();
         public string Display
         {
-            get { return string.IsNullOrEmpty(Zh) ? En : Zh + "（" + En + "）"; }
+            get
+            {
+                if (Lang.IsEn && !string.IsNullOrEmpty(En)) return En;
+                return string.IsNullOrEmpty(Zh) ? En : Zh + "（" + En + "）";
+            }
         }
     }
 
@@ -106,6 +123,7 @@ namespace MSModTool
             new Dictionary<string, SkillNode>(StringComparer.Ordinal);
         public readonly List<TreeMonster> Monsters = new List<TreeMonster>();
         private readonly Dictionary<int, Bitmap> _iconCache = new Dictionary<int, Bitmap>();
+
 
         public SkillNode Skill(string key)
         {
@@ -192,6 +210,7 @@ namespace MSModTool
                                     {
                                         Key = p[1], Zh = p[2], En = p[3], Kind = p[4],
                                         Dmg = p.Length > 8 && p[8] == "1",
+                                        DescEn = p.Length > 9 ? p[9] : "",
                                         Desc = p[7],
                                     };
                                     int iv, mv;
@@ -275,6 +294,9 @@ namespace MSModTool
     /// <summary>纯手绘的技能树：每层一行，节点是游戏里的技能图标，节点之间画连线</summary>
     internal sealed class TreeCanvas : Control
     {
+        // 英文名比中文长，字号小一点才塞得进格子
+        private static readonly Font EnFont = new Font("Microsoft YaHei UI", 7.4f);
+
         private static readonly Color BgColor = Color.FromArgb(24, 25, 31);
         private static readonly Color GridColor = Color.FromArgb(58, 62, 78);
         private static readonly Color NodeColor = Color.FromArgb(44, 47, 59);
@@ -443,8 +465,8 @@ namespace MSModTool
                 var keys = tiers[t];
                 int n = keys.Count;
                 int icon = Math.Min(46, Math.Max(28, rowH - 32));
-                int labelH = 30;
-                int nodeW = icon + 22;
+                int labelH = Lang.IsEn ? 36 : 30;
+                int nodeW = icon + (Lang.IsEn ? 30 : 22);
                 int gap = n <= 1 ? 0 : Math.Max(8, Math.Min(34, (avail - n * nodeW) / (n + 1)));
                 int total = n * nodeW + Math.Max(0, n - 1) * gap;
                 int startX = labelW + Math.Max(0, (avail - total) / 2);
@@ -540,9 +562,10 @@ namespace MSModTool
                         g.DrawRectangle(pen, iconRect.X, iconRect.Y, iconRect.Width - 1, iconRect.Height - 1);
 
                     // 名字
-                    var nameRect = new Rectangle(pt.X - 4, pt.Y + icon + 2, sz.Width + 8, 28);
+                    var nameRect = new Rectangle(pt.X - 6, pt.Y + icon + 2, sz.Width + 12,
+                                                 Lang.IsEn ? 34 : 28);
                     var label = node == null ? shownKey : node.Display;
-                    TextRenderer.DrawText(g, label, Font, nameRect,
+                    TextRenderer.DrawText(g, label, Lang.IsEn ? EnFont : Font, nameRect,
                         sel ? AccentColor : TextColor,
                         TextFormatFlags.HorizontalCenter | TextFormatFlags.Top |
                         TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);

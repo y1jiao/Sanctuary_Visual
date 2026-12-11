@@ -103,6 +103,11 @@ tools/           数据生成与构建脚本
 - 必杀技在 `SkillManager.Ultimates`，光暗转化在 `SkillManager.LightSkill` / `DarkSkill`，都不在技能树里，需要单独登记进技能索引。
 - 换技能规则可能上万条，运行时按指纹分桶索引，否则每棵树都要遍历全部规则。
 
+## 署名
+
+- 作者：**y1jiao**
+- 代码由 **WorkBuddy AI** 协助完成
+
 ## 许可
 
 代码可自由参考、修改。游戏素材版权归 Moi Rai Games 所有，本项目不包含也不分发。

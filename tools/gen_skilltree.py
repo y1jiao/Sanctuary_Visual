@@ -102,6 +102,12 @@ def tsv(s):
     return (s or '').replace('\t', ' ').replace('\n', ' ').replace('\r', ' ')
 
 
+def split_camel(x):
+    x = re.sub(r'(?<=[a-z0-9])(?=[A-Z])', ' ', x or '')
+    x = re.sub(r'(?<=[A-Z])(?=[A-Z][a-z])', ' ', x)
+    return x.strip()
+
+
 def fit_square(rows, w, h, S):
     """把任意尺寸的图按比例缩放到 S×S 的透明底方格里（面积平均，避免锯齿）"""
     sc = min(float(S) / w, float(S) / h)
@@ -342,9 +348,23 @@ def main():
             if parts:
                 desc = '构成：' + ' · '.join(parts)
         # 第 9 列 dmg：是不是伤害技能（挂了 ActionDamage 组件）
-        dmg = 1 if any((c.get('t') or '') == 'ActionDamage' for c in (s.get('c') or [])) else 0
+        comps = [c.get('t') or '' for c in (s.get('c') or [])]
+        dmg = 1 if any(t == 'ActionDamage' for t in comps) else 0
+        # 第 10 列：英文版「构成」，英文界面用
+        desc_en = ''
+        if desc.startswith('构成：'):
+            parts_en = []
+            for t in comps:
+                e = split_camel(t[6:] if t.startswith('Action') else t)
+                if e and e.lower() not in ('sfx', 'anim element', 'animation', 'color tween',
+                                           'particle', 'moving animation', 'moving particle'):
+                    if e not in parts_en:
+                        parts_en.append(e)
+            if parts_en:
+                desc_en = 'Components: ' + ' · '.join(parts_en)
         out.append('\t'.join(['S', k, tsv(v['zh']), tsv(v['en']), s.get('k', 'a'),
-                              str(v['icon']), str(s.get('m') or 0), tsv(desc), str(dmg)]))
+                              str(v['icon']), str(s.get('m') or 0), tsv(desc), str(dmg),
+                              tsv(desc_en)]))
         for comp in s.get('c') or []:
             for f in comp.get('f') or []:
                 out.append('\t'.join(['F', k, comp['t'], f[0], f[1], str(f[2])]))

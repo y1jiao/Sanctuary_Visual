@@ -42,7 +42,7 @@ namespace MSModTool
                 { "🎲 随机打乱全部", "🎲 Randomize" },
                 { "换成别的技能…", "Change skill…" },
                 { "还原", "Revert" },
-                { "这个恢复默认", "Reset to default" },
+                { "这个恢复默认", "Reset" },
                 { "开始打乱", "Randomize" },
                 { "取消", "Cancel" },
 
@@ -69,11 +69,17 @@ namespace MSModTool
                 { "这个技能没有可改的数值。", "This skill has no editable values." },
                 { "（这个技能没有数据）", "(No data for this skill)" },
                 { "显示表现类参数（延迟 / 音量等）", "Show cosmetic fields (delay / volume, etc.)" },
-                { "倍率 2 = 变成两倍；固定值 500 = 直接改成 500；不想改就保持 倍率 × 1.0。\r\n",
-                  "×2 doubles it; a fixed 500 sets it to 500; leave it at ×1.0 to keep it unchanged.\r\n" },
+                { "倍率 2 = 变成两倍；固定值 500 = 直接改成 500；不想改就保持 倍率 × 1.0。\r\n选『所有怪物』可以一次改全部，单只怪物会叠加在全局之上。",
+                  "×2 doubles it; a fixed 500 sets it to 500; leave it at ×1.0 to keep it unchanged.\r\n" +
+                  "Pick \"All monsters\" to change everything at once; per-monster settings stack on top." },
                 { "被动技能每个都是独立的类，所以这里是「按被动逐个改」，不会影响别的被动。\r\n",
                   "Each passive is its own class, so edits here only affect that passive.\r\n" },
                 { "★ 所有怪物（全局）", "★ All monsters (global)" },
+                { "生命", "Health" },
+                { "攻击", "Attack" },
+                { "魔力", "Magic" },
+                { "防御", "Defense" },
+                { "法力", "Mana" },
                 { "全局", "Global" },
 
                 // 随机打乱
@@ -99,6 +105,9 @@ namespace MSModTool
                 { "原：", "was: " },
                 { "（这个技能没有文字说明，直接改下面的数值即可）",
                   "(No description for this skill — just edit the values below.)" },
+                { "被动技能每个都是独立的类，所以这里是「按被动逐个改」，不会影响别的被动。\r\n技能效果（伤害 / 治疗）是多个技能共用的，改的是整类。",
+                  "Each passive is its own class, so edits here only affect that passive.\r\n" +
+                  "Skill effects (damage / healing) are shared by many skills — editing one changes them all." },
                 { "就用这个", "Use this" },
             };
 

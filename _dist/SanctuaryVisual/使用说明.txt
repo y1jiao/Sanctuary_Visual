@@ -1,6 +1,6 @@
 圣所可视化 Sanctuary Visual
 Monster Sanctuary 的可视化 Mod 编辑器
-by y1jiao
+by y1jiao　（代码由 WorkBuddy AI 协助完成）
 
 
 这工具能改什么
