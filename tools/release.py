@@ -57,18 +57,23 @@ def main():
     token = read_token()
     asset_name = os.path.basename(zip_path)
 
+    body_text = ("Monster Sanctuary 可视化 Mod 编辑器。\n\n"
+                 "解压后直接运行 SanctuaryVisual.exe，选游戏目录，点「安装 / 修复」即可。\n"
+                 "用法和构建说明见 README.md。")
+
     # 已经建过就复用，避免重复
     code, data = req(f"{API}/repos/{OWNER}/{REPO}/releases/tags/{tag}", token)
     if code == 200 and isinstance(data, dict):
         rel = data
         print("Release 已存在，复用 #" + str(rel["id"]))
+        # 说明文字也一起更新，免得改了文案还留着旧的
+        req(f"{API}/repos/{OWNER}/{REPO}/releases/{rel['id']}", token,
+            "PATCH", json.dumps({"body": body_text}).encode("utf-8"))
     else:
         body = {
             "tag_name": tag,
             "name": "圣所可视化 " + tag,
-            "body": "Monster Sanctuary 可视化 Mod 编辑器。\n\n"
-                    "解压后直接运行 SanctuaryVisual.exe，选游戏目录，点「安装 / 修复」即可。\n"
-                    "详细用法见包内的使用说明.txt。",
+            "body": body_text,
             "draft": False,
             "prerelease": False,
         }
